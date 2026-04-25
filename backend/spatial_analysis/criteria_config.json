@@ -1,0 +1,83 @@
+{
+  "analysis_id": "plts_priority_v0",
+  "title": "PLTS District Suitability Baseline",
+  "analysis_stage": "phase_1_1_scaffold",
+  "target_energy": "PLTS",
+  "analysis_unit": "district",
+  "score_range": [0.0, 1.0],
+  "boundary_files": [
+    "../../frontend/public/geo/raw/Balikpapan.geojson",
+    "../../frontend/public/geo/raw/Berau.geojson",
+    "../../frontend/public/geo/raw/Bontang.geojson",
+    "../../frontend/public/geo/raw/Kutai Barat.geojson",
+    "../../frontend/public/geo/raw/Kutai Kartanegara.geojson",
+    "../../frontend/public/geo/raw/Kutai Timur.geojson",
+    "../../frontend/public/geo/raw/Paser.geojson",
+    "../../frontend/public/geo/raw/Penajam Paser Utara.geojson",
+    "../../frontend/public/geo/raw/Samarinda.geojson"
+  ],
+  "existing_facilities_file": "../processed/pembangkit_kaltim_cleaned.csv",
+  "outputs": {
+    "district_summary_csv": "../processed/district_priority_summary.csv",
+    "suitability_geojson": "../processed/suitability_plts.geojson",
+    "metadata_json": "../processed/suitability_plts_metadata.json"
+  },
+  "criteria": [
+    {
+      "id": "solar_pvout",
+      "label": "Solar PVOUT",
+      "weight": 0.35,
+      "required": true,
+      "direction": "higher_better",
+      "input_file": "../data/spatial/plts_criteria/solar_pvout_district.template.csv",
+      "value_field": "value",
+      "normalized_score_field": "normalized_score",
+      "notes": "Isi dengan produktivitas surya per kabupaten/kota yang sudah dinormalisasi ke rentang 0-1."
+    },
+    {
+      "id": "slope",
+      "label": "Slope",
+      "weight": 0.2,
+      "required": true,
+      "direction": "lower_better",
+      "input_file": "../data/spatial/plts_criteria/slope_district.template.csv",
+      "value_field": "value",
+      "normalized_score_field": "normalized_score",
+      "notes": "Isi dengan rerata slope atau proporsi area landai per wilayah dalam skor 0-1."
+    },
+    {
+      "id": "road_access",
+      "label": "Road Access",
+      "weight": 0.15,
+      "required": true,
+      "direction": "higher_better",
+      "input_file": "../data/spatial/plts_criteria/road_access_district.template.csv",
+      "value_field": "value",
+      "normalized_score_field": "normalized_score",
+      "notes": "Isi dengan indikator aksesibilitas jalan atau skor kedekatan infrastruktur jalan."
+    },
+    {
+      "id": "land_cover_exclusion",
+      "label": "Available Land",
+      "weight": 0.15,
+      "required": true,
+      "direction": "higher_better",
+      "input_file": "../data/spatial/plts_criteria/land_cover_exclusion_district.template.csv",
+      "value_field": "value",
+      "normalized_score_field": "normalized_score",
+      "notes": "Isi dengan proporsi area yang lolos exclusion area atau ketersediaan lahan untuk PLTS."
+    },
+    {
+      "id": "demand_proxy",
+      "label": "Demand Proxy",
+      "weight": 0.15,
+      "required": false,
+      "direction": "higher_better",
+      "input_file": "../data/spatial/plts_criteria/demand_proxy_district.template.csv",
+      "value_field": "value",
+      "normalized_score_field": "normalized_score",
+      "notes": "Isi dengan kepadatan penduduk, pusat beban, atau proksi demand lain yang dinormalisasi."
+    }
+  ]
+}
+

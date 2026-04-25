@@ -1,0 +1,10 @@
+area_id,area_name,area_type,existing_total_facilities,existing_renewable_facilities,existing_non_renewable_facilities,existing_renewable_share,solar_pvout_value,solar_pvout_score,slope_value,slope_score,road_access_value,road_access_score,land_cover_exclusion_value,land_cover_exclusion_score,demand_proxy_value,demand_proxy_score,criteria_ready_count,criteria_required_ready,criteria_ready_ratio,suitability_score,priority_label,analysis_status
+6402,Kutai Barat,Kabupaten,36,1,35,0.0278,,,,,,,,,,,0,False,0.0,,pending_data,pending_input_data
+6403,Kutai Kartanegara,Kabupaten,29,0,29,0.0,,,,,,,,,,,0,False,0.0,,pending_data,pending_input_data
+6405,Berau,Kabupaten,20,2,18,0.1,,,,,,,,,,,0,False,0.0,,pending_data,pending_input_data
+6404,Kutai Timur,Kabupaten,19,1,18,0.0526,,,,,,,,,,,0,False,0.0,,pending_data,pending_input_data
+6474,Bontang,Kota,13,0,13,0.0,,,,,,,,,,,0,False,0.0,,pending_data,pending_input_data
+6471,Balikpapan,Kota,10,0,10,0.0,,,,,,,,,,,0,False,0.0,,pending_data,pending_input_data
+6401,Paser,Kabupaten,7,0,7,0.0,,,,,,,,,,,0,False,0.0,,pending_data,pending_input_data
+6409,Penajam Paser Utara,Kabupaten,6,0,6,0.0,,,,,,,,,,,0,False,0.0,,pending_data,pending_input_data
+6472,Samarinda,Kota,6,0,6,0.0,,,,,,,,,,,0,False,0.0,,pending_data,pending_input_data

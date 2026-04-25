@@ -47,4 +47,19 @@ Pendekatan lanjutan yang masih masuk akal:
 - `npm run build` sukses
 - FastAPI merespons root endpoint dan `/api/pembangkit`
 - 9 file boundary kabupaten/kota Kalimantan Timur terdeteksi dan memiliki atribut administrasi yang dibutuhkan frontend
+
+## Fase 1.1 yang Disepakati
+Fase 1.1 memfokuskan persiapan awal suitability PLTS dengan prinsip berikut:
+- energi yang dianalisis pertama adalah `PLTS`
+- unit analisis awal adalah `kabupaten/kota`
+- hasil pipeline harus tetap bisa dijalankan meskipun data kriteria belum lengkap
+- `suitability_score` hanya dihitung penuh jika seluruh kriteria wajib sudah tersedia
+
+## Artefak Fase 1.1
+- `backend/spatial_analysis/criteria_config.json`
+- `backend/spatial_analysis/generate_plts_suitability.py`
+- `backend/data/spatial/plts_criteria/*.template.csv`
+- `backend/processed/district_priority_summary.csv`
+- `backend/processed/suitability_plts.geojson`
+- `backend/processed/suitability_plts_metadata.json`
 - `kabupaten_energy_summary.csv` sekarang dapat direproduksi dari preprocessing dan dipakai frontend sebagai sumber resmi angka wilayah

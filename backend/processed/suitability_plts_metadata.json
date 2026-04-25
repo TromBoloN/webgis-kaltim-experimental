@@ -1,0 +1,115 @@
+{
+  "analysis_id": "plts_priority_v0",
+  "title": "PLTS District Suitability Baseline",
+  "analysis_stage": "phase_1_1_scaffold",
+  "target_energy": "PLTS",
+  "analysis_unit": "district",
+  "score_range": [
+    0.0,
+    1.0
+  ],
+  "criteria": [
+    {
+      "criterion_id": "solar_pvout",
+      "label": "Solar PVOUT",
+      "weight": 0.35,
+      "required": true,
+      "direction": "higher_better",
+      "input_file": "E:\\CodeProject\\WEB\\MappingEBT\\webgis-kaltim\\backend\\data\\spatial\\plts_criteria\\solar_pvout_district.template.csv",
+      "notes": "Isi dengan produktivitas surya per kabupaten/kota yang sudah dinormalisasi ke rentang 0-1."
+    },
+    {
+      "criterion_id": "slope",
+      "label": "Slope",
+      "weight": 0.2,
+      "required": true,
+      "direction": "lower_better",
+      "input_file": "E:\\CodeProject\\WEB\\MappingEBT\\webgis-kaltim\\backend\\data\\spatial\\plts_criteria\\slope_district.template.csv",
+      "notes": "Isi dengan rerata slope atau proporsi area landai per wilayah dalam skor 0-1."
+    },
+    {
+      "criterion_id": "road_access",
+      "label": "Road Access",
+      "weight": 0.15,
+      "required": true,
+      "direction": "higher_better",
+      "input_file": "E:\\CodeProject\\WEB\\MappingEBT\\webgis-kaltim\\backend\\data\\spatial\\plts_criteria\\road_access_district.template.csv",
+      "notes": "Isi dengan indikator aksesibilitas jalan atau skor kedekatan infrastruktur jalan."
+    },
+    {
+      "criterion_id": "land_cover_exclusion",
+      "label": "Available Land",
+      "weight": 0.15,
+      "required": true,
+      "direction": "higher_better",
+      "input_file": "E:\\CodeProject\\WEB\\MappingEBT\\webgis-kaltim\\backend\\data\\spatial\\plts_criteria\\land_cover_exclusion_district.template.csv",
+      "notes": "Isi dengan proporsi area yang lolos exclusion area atau ketersediaan lahan untuk PLTS."
+    },
+    {
+      "criterion_id": "demand_proxy",
+      "label": "Demand Proxy",
+      "weight": 0.15,
+      "required": false,
+      "direction": "higher_better",
+      "input_file": "E:\\CodeProject\\WEB\\MappingEBT\\webgis-kaltim\\backend\\data\\spatial\\plts_criteria\\demand_proxy_district.template.csv",
+      "notes": "Isi dengan kepadatan penduduk, pusat beban, atau proksi demand lain yang dinormalisasi."
+    }
+  ],
+  "criterion_status": [
+    {
+      "criterion_id": "solar_pvout",
+      "label": "Solar PVOUT",
+      "weight": 0.35,
+      "required": true,
+      "direction": "higher_better",
+      "input_file": "E:\\CodeProject\\WEB\\MappingEBT\\webgis-kaltim\\backend\\data\\spatial\\plts_criteria\\solar_pvout_district.template.csv",
+      "available_rows": 0,
+      "missing_rows": 9,
+      "notes": "Isi dengan produktivitas surya per kabupaten/kota yang sudah dinormalisasi ke rentang 0-1."
+    },
+    {
+      "criterion_id": "slope",
+      "label": "Slope",
+      "weight": 0.2,
+      "required": true,
+      "direction": "lower_better",
+      "input_file": "E:\\CodeProject\\WEB\\MappingEBT\\webgis-kaltim\\backend\\data\\spatial\\plts_criteria\\slope_district.template.csv",
+      "available_rows": 0,
+      "missing_rows": 9,
+      "notes": "Isi dengan rerata slope atau proporsi area landai per wilayah dalam skor 0-1."
+    },
+    {
+      "criterion_id": "road_access",
+      "label": "Road Access",
+      "weight": 0.15,
+      "required": true,
+      "direction": "higher_better",
+      "input_file": "E:\\CodeProject\\WEB\\MappingEBT\\webgis-kaltim\\backend\\data\\spatial\\plts_criteria\\road_access_district.template.csv",
+      "available_rows": 0,
+      "missing_rows": 9,
+      "notes": "Isi dengan indikator aksesibilitas jalan atau skor kedekatan infrastruktur jalan."
+    },
+    {
+      "criterion_id": "land_cover_exclusion",
+      "label": "Available Land",
+      "weight": 0.15,
+      "required": true,
+      "direction": "higher_better",
+      "input_file": "E:\\CodeProject\\WEB\\MappingEBT\\webgis-kaltim\\backend\\data\\spatial\\plts_criteria\\land_cover_exclusion_district.template.csv",
+      "available_rows": 0,
+      "missing_rows": 9,
+      "notes": "Isi dengan proporsi area yang lolos exclusion area atau ketersediaan lahan untuk PLTS."
+    },
+    {
+      "criterion_id": "demand_proxy",
+      "label": "Demand Proxy",
+      "weight": 0.15,
+      "required": false,
+      "direction": "higher_better",
+      "input_file": "E:\\CodeProject\\WEB\\MappingEBT\\webgis-kaltim\\backend\\data\\spatial\\plts_criteria\\demand_proxy_district.template.csv",
+      "available_rows": 0,
+      "missing_rows": 9,
+      "notes": "Isi dengan kepadatan penduduk, pusat beban, atau proksi demand lain yang dinormalisasi."
+    }
+  ]
+}
