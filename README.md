@@ -22,13 +22,15 @@ Aplikasi WebGIS berbasis web untuk memvisualisasikan persebaran pembangkit listr
 
 ### Analisis Wilayah Kaltim
 - Boundary kabupaten/kota dimuat dari folder `frontend/public/geo/raw`.
-- Polygon wilayah diwarnai berdasarkan metrik terpilih.
+- Polygon wilayah diwarnai berdasarkan summary resmi per kabupaten/kota yang diekspor dari pipeline preprocessing.
 - Metrik analisis yang tersedia:
   - total fasilitas
   - renewable facilities
   - non-renewable facilities
   - renewable share
   - dominant energy type
+  - potential site count
+  - potential capacity
 - Sidebar menampilkan ringkasan wilayah terpilih dan daftar wilayah yang sudah diurutkan berdasarkan metrik aktif.
 - Legend berubah dinamis mengikuti mode titik atau mode wilayah.
 
@@ -184,6 +186,7 @@ webgis-kaltim/
 |-- backend/
 |   |-- main.py
 |   |-- import_data.py
+|   |-- process_datasets.py
 |   |-- dependencies.txt
 |   `-- .env
 `-- frontend/
@@ -205,6 +208,16 @@ webgis-kaltim/
   Digunakan untuk data potensi energi, termasuk layer tambahan potensi hidro.
 - `https://github.com/mahendrayudha/indonesia-geojson`
   Digunakan untuk boundary peta provinsi dan kabupaten/kota.
+
+## Ringkasan Wilayah Resmi
+
+Agregasi kabupaten/kota untuk mode `Wilayah` dihasilkan dari pipeline preprocessing:
+
+- script: `backend/process_datasets.py`
+- output resmi: `backend/processed/kabupaten_energy_summary.csv`
+- mirror frontend: `frontend/src/data/kabupaten_energy_summary.csv`
+
+Dengan alur ini, frontend cukup melakukan join summary wilayah ke boundary GeoJSON tanpa menghitung ulang angka resmi di browser.
 
 ## .gitignore yang Disarankan
 

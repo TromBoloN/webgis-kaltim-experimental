@@ -27,6 +27,16 @@ export const ANALYSIS_METRIC_OPTIONS = [
     label: "Jenis Dominan",
     description: "Jenis pembangkit dengan jumlah fasilitas terbanyak di wilayah.",
   },
+  {
+    value: "potentialSiteCount",
+    label: "Jumlah Titik Potensi",
+    description: "Jumlah lokasi potensi energi yang terpetakan per wilayah.",
+  },
+  {
+    value: "potentialCapacityMw",
+    label: "Kapasitas Potensi",
+    description: "Akumulasi kapasitas potensi (MW) dari titik potensi yang memiliki nilai kapasitas.",
+  },
 ];
 
 const RENEWABLE_TYPES = new Set(["PLTS", "PLTA", "PLTMH", "PLTBg", "PLTBm"]);
@@ -69,6 +79,10 @@ export function getMetricCaption(metric) {
       return "Share renewable";
     case "dominantType":
       return "Jenis dominan";
+    case "potentialSiteCount":
+      return "Jumlah titik potensi";
+    case "potentialCapacityMw":
+      return "Kapasitas potensi (MW)";
     case "totalFacilities":
     default:
       return "Total fasilitas";
@@ -88,7 +102,25 @@ export function formatMetricValue(area, metric) {
     return `${area.dominantTypeLabel} (${area.dominantTypeCount || 0})`;
   }
 
+  if (metric === "potentialCapacityMw") {
+    return `${Number(area.potentialCapacityMw ?? 0).toFixed(2)} MW`;
+  }
+
   return `${area[metric] ?? 0}`;
+}
+
+export function hasMetricData(area, metric) {
+  if (!area) return false;
+
+  if (metric === "potentialSiteCount") {
+    return true;
+  }
+
+  if (metric === "potentialCapacityMw") {
+    return true;
+  }
+
+  return Boolean(area.hasData);
 }
 
 function hexToRgb(hex) {
@@ -110,7 +142,7 @@ function interpolateColor(from, to, ratio) {
 
 export function getAreaFillColor(area, metric, range) {
   if (!area) return "#334155";
-  if (!area.hasData) return "#1f2937";
+  if (!hasMetricData(area, metric)) return "#1f2937";
 
   if (metric === "dominantType") {
     return area.dominantType ? getColor(area.dominantType) : "#475569";
@@ -125,6 +157,10 @@ export function getAreaFillColor(area, metric, range) {
     return interpolateColor("#0f172a", "#22c55e", ratio);
   }
 
+  if (metric === "potentialCapacityMw") {
+    return interpolateColor("#0f172a", "#f59e0b", ratio);
+  }
+
   return interpolateColor("#0f172a", "#14b8a6", ratio);
 }
 
@@ -133,10 +169,10 @@ export function buildMetricLegend(areas, metric) {
     return { title: "Legenda Wilayah", items: [] };
   }
 
-  const noDataCount = areas.filter((area) => !area.hasData).length;
+  const noDataCount = areas.filter((area) => !hasMetricData(area, metric)).length;
 
   if (metric === "dominantType") {
-    const counts = areas.filter((area) => area.hasData).reduce((acc, area) => {
+    const counts = areas.filter((area) => hasMetricData(area, metric)).reduce((acc, area) => {
       const key = area.dominantType || "Belum ada dominasi";
       acc[key] = (acc[key] || 0) + 1;
       return acc;
@@ -163,7 +199,7 @@ export function buildMetricLegend(areas, metric) {
     };
   }
 
-  const areasWithData = areas.filter((area) => area.hasData);
+  const areasWithData = areas.filter((area) => hasMetricData(area, metric));
   const values = areasWithData.map((area) => Number(area[metric]) || 0);
   const min = values.length ? Math.min(...values) : 0;
   const max = values.length ? Math.max(...values) : 0;
@@ -171,6 +207,10 @@ export function buildMetricLegend(areas, metric) {
   const formatLegendNumber = (value) => {
     if (metric === "renewableShare") {
       return `${value.toFixed(0)}%`;
+    }
+
+    if (metric === "potentialCapacityMw") {
+      return `${value.toFixed(value >= 10 ? 0 : 1)} MW`;
     }
 
     if (Math.abs(value) >= 100 || Number.isInteger(value)) {

@@ -292,6 +292,22 @@ export default function Sidebar({
                           {wilayahInsights.dominantCoverage}
                         </p>
                       </div>
+                      <div className="rounded-lg bg-slate-900/55 p-2.5">
+                        <p className="text-slate-400">Titik potensi terbanyak</p>
+                        <p className="mt-1 font-semibold text-cyan-200">
+                          {wilayahInsights.topPotentialArea
+                            ? `${wilayahInsights.topPotentialArea.name} (${wilayahInsights.topPotentialArea.potentialSiteCount})`
+                            : "-"}
+                        </p>
+                      </div>
+                      <div className="rounded-lg bg-slate-900/55 p-2.5">
+                        <p className="text-slate-400">Kapasitas potensi tertinggi</p>
+                        <p className="mt-1 font-semibold text-amber-200">
+                          {wilayahInsights.topPotentialCapacityArea
+                            ? `${wilayahInsights.topPotentialCapacityArea.name} (${wilayahInsights.topPotentialCapacityArea.potentialCapacityMw.toFixed(2)} MW)`
+                            : "-"}
+                        </p>
+                      </div>
                     </div>
                   </div>
                 ) : null}
@@ -339,12 +355,30 @@ export default function Sidebar({
                           {selectedAnalysisArea.renewableShare.toFixed(1)}%
                         </p>
                       </div>
+                      <div className="rounded-lg bg-slate-900/55 p-2.5">
+                        <p className="text-slate-400">Titik Potensi</p>
+                        <p className="mt-1 font-semibold text-cyan-200">
+                          {selectedAnalysisArea.potentialSiteCount}
+                        </p>
+                      </div>
+                      <div className="rounded-lg bg-slate-900/55 p-2.5">
+                        <p className="text-slate-400">Kapasitas Potensi</p>
+                        <p className="mt-1 font-semibold text-amber-200">
+                          {selectedAnalysisArea.potentialCapacityMw.toFixed(2)} MW
+                        </p>
+                      </div>
                       <div className="col-span-2 rounded-lg bg-slate-900/55 p-2.5">
                         <p className="text-slate-400">Dominan</p>
                         <p className="mt-1 font-semibold text-white">
                           {selectedAnalysisArea.hasData
                             ? formatMetricValue(selectedAnalysisArea, "dominantType")
                             : "No Data"}
+                        </p>
+                      </div>
+                      <div className="col-span-2 rounded-lg bg-slate-900/55 p-2.5">
+                        <p className="text-slate-400">Status Data</p>
+                        <p className="mt-1 font-semibold text-white">
+                          {selectedAnalysisArea.noDataStatus ? "No Data" : "Ada data fasilitas"}
                         </p>
                       </div>
                     </div>

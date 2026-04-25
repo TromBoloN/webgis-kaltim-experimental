@@ -29,7 +29,7 @@ export function exportPembangkitCsv({ filteredData, selectedKategori }) {
 
 export function exportWilayahAnalysisCsv({ analysisAreas, metricLabel }) {
   const headers = [
-    "Kabupaten/Kota,Tipe Wilayah,Total Fasilitas,Renewable,Non-Renewable,Renewable Share (%),Jenis Dominan,Jumlah Jenis Dominan,Status Data",
+    "Kabupaten/Kota,Tipe Wilayah,Total Fasilitas,Renewable,Non-Renewable,Renewable Share (%),Jenis Dominan,Jumlah Jenis Dominan,Status Data,No-Data Status,Jumlah Titik Potensi,Kapasitas Potensi (MW),Jumlah Titik Potensi Dengan Kapasitas",
   ];
 
   const rows = analysisAreas.map((area) => {
@@ -42,8 +42,12 @@ export function exportWilayahAnalysisCsv({ analysisAreas, metricLabel }) {
     const renewableShare = Number(area.renewableShare ?? 0).toFixed(1);
     const dominantTypeCount = area.dominantTypeCount ?? 0;
     const status = area.hasData ? "Ada Data" : "No Data";
+    const noDataStatus = area.noDataStatus ? "TRUE" : "FALSE";
+    const potentialSiteCount = area.potentialSiteCount ?? 0;
+    const potentialCapacityMw = Number(area.potentialCapacityMw ?? 0).toFixed(2);
+    const potentialCapacitySiteCount = area.potentialCapacitySiteCount ?? 0;
 
-    return `"${name}","${type}","${total}","${renewable}","${nonRenewable}","${renewableShare}","${dominantType}","${dominantTypeCount}","${status}"`;
+    return `"${name}","${type}","${total}","${renewable}","${nonRenewable}","${renewableShare}","${dominantType}","${dominantTypeCount}","${status}","${noDataStatus}","${potentialSiteCount}","${potentialCapacityMw}","${potentialCapacitySiteCount}"`;
   });
 
   const csvContent = [headers, ...rows].join("\n");

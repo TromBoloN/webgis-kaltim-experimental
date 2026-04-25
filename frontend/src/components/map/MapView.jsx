@@ -14,7 +14,12 @@ import "leaflet/dist/leaflet.css";
 import FlyToLocation from "./FlyToLocation";
 import { getColor } from "../../utils/getColor";
 import { getKategoriInfo } from "../../utils/kategoriLabel";
-import { formatMetricValue, getAreaFillColor, getMetricCaption } from "../../utils/analysisHelpers";
+import {
+  formatMetricValue,
+  getAreaFillColor,
+  getMetricCaption,
+  hasMetricData,
+} from "../../utils/analysisHelpers";
 import "../../lib/leafletIconFix";
 
 function MapResizeHandler() {
@@ -169,6 +174,7 @@ function AreaLayer({
         const area = feature?.properties?.analysis;
         const isSelected = selectedId && area?.id === selectedId;
         const isMuted = Boolean(selectedId) && !isSelected;
+        const metricHasData = hasMetricData(area, analysisMetric);
 
         return {
           className: isSelected
@@ -180,13 +186,14 @@ function AreaLayer({
           weight: isSelected ? 3.4 : isMuted ? 1 : 1.2,
           opacity: isSelected ? 1 : isMuted ? 0.45 : 0.75,
           fillColor: getAreaFillColor(area, analysisMetric, analysisMetricRange),
-          fillOpacity: area?.hasData ? (isSelected ? 0.9 : isMuted ? 0.18 : 0.72) : isMuted ? 0.1 : 0.35,
-          dashArray: area?.hasData ? null : "5 7",
+          fillOpacity: metricHasData ? (isSelected ? 0.9 : isMuted ? 0.18 : 0.72) : isMuted ? 0.1 : 0.35,
+          dashArray: metricHasData ? null : "5 7",
         };
       }}
       onEachFeature={(feature, layer) => {
         const area = feature?.properties?.analysis;
         if (!area) return;
+        const metricHasData = hasMetricData(area, analysisMetric);
 
         layer.bindPopup(
           `<div class="min-w-[160px]"><strong>${area.name}</strong><br/>Total: ${area.totalFacilities}<br/>Renewable: ${area.renewableFacilities}<br/>Dominan: ${
@@ -203,7 +210,7 @@ function AreaLayer({
           `<div><strong>${area.label}</strong><br/>${getMetricCaption(analysisMetric)}: ${formatMetricValue(
             area,
             analysisMetric
-          )}<br/>Status: ${area.hasData ? "Ada data" : "No data"}</div>`,
+          )}<br/>Status: ${metricHasData ? "Ada data" : "No data"}</div>`,
           {
             sticky: true,
             direction: "top",
@@ -230,7 +237,7 @@ function AreaLayer({
           mouseout: () =>
             layer.setStyle({
               weight: selectedId === area.id ? 3.4 : selectedId ? 1 : 1.2,
-              fillOpacity: area?.hasData
+              fillOpacity: metricHasData
                 ? selectedId === area.id
                   ? 0.9
                   : selectedId

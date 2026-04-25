@@ -21,14 +21,13 @@ import { parseCsv } from "./utils/parseCsv";
 import {
   ANALYSIS_METRIC_OPTIONS,
   buildMetricLegend,
-  classifyEnergyGroup,
-  normalizeEnergyType,
 } from "./utils/analysisHelpers";
 import usePembangkit from "./hooks/usePembangkit";
 import { useWeather } from "./hooks/useWeather";
 import { useDebouncedValue } from "./hooks/useDebouncedValue";
 import potensiData from "./data/potensi.json";
 import potensiHidroLayerCsv from "./data/potensi_hidro_layer.csv?raw";
+import kabupatenEnergySummaryCsv from "./data/kabupaten_energy_summary.csv?raw";
 
 const DEFAULT_MAP_VIEW = {
   center: [-0.5, 116.5],
@@ -55,6 +54,49 @@ function getNormalizedKategori(item, mode) {
   if (!rawKategori) return "Tidak Diketahui";
 
   return getKategoriInfo(rawKategori, mode).value || "Tidak Diketahui";
+}
+
+function toNumber(value, fallback = 0) {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
+function toBoolean(value) {
+  if (typeof value === "boolean") return value;
+
+  const normalized = String(value ?? "")
+    .trim()
+    .toLowerCase();
+
+  return normalized === "true" || normalized === "1" || normalized === "yes";
+}
+
+function normalizeKabupatenSummaryRow(row) {
+  const totalFacilities = toNumber(row.total_facilities);
+  const noDataStatus = toBoolean(row.no_data_status) || totalFacilities === 0;
+  const dominantType = String(row.dominant_energy_type || "").trim();
+
+  return {
+    id: String(row.area_id || "").trim(),
+    name: String(row.kabupaten_kota || "Tidak Diketahui").trim(),
+    type: String(row.area_type || "Wilayah").trim(),
+    label: String(row.area_label || "").trim() || `${row.area_type || "Wilayah"} ${row.kabupaten_kota || "Tidak Diketahui"}`,
+    totalFacilities,
+    renewableFacilities: toNumber(row.renewable_facilities),
+    nonRenewableFacilities: toNumber(row.non_renewable_facilities),
+    renewableShare: toNumber(row.renewable_share),
+    dominantType,
+    dominantTypeLabel:
+      String(row.dominant_energy_type_label || "").trim() ||
+      (totalFacilities ? dominantType || "Belum ada dominasi" : "Tidak ada data"),
+    dominantTypeCount: toNumber(row.dominant_energy_type_count),
+    hasClearDominantType: toBoolean(row.has_clear_dominant_type),
+    noDataStatus,
+    hasData: !noDataStatus,
+    potentialSiteCount: toNumber(row.potential_site_count),
+    potentialCapacityMw: toNumber(row.potential_capacity_mw),
+    potentialCapacitySiteCount: toNumber(row.potential_capacity_site_count),
+  };
 }
 
 export default function App() {
@@ -116,6 +158,11 @@ export default function App() {
       };
     });
   }, []);
+
+  const kabupatenSummaryData = useMemo(
+    () => parseCsv(kabupatenEnergySummaryCsv).map(normalizeKabupatenSummaryRow),
+    []
+  );
 
   const activePotensiData = useMemo(() => {
     if (selectedPotensiLayer === "potensi-hidro-geoesdm") {
@@ -181,78 +228,49 @@ export default function App() {
     });
   }, [activeData, dataMode, validSelectedKategori, debouncedSearch, selectedProv, selectedProvFeature]);
 
-  const generatorAnalysisAreas = useMemo(() => {
+  const districtAnalysisAreas = useMemo(() => {
     if (!kaltimBoundaryGeojson?.features?.length) return [];
 
-    const validFacilities = pembangkit.filter((item) => {
-      const lon = Number(item.longitude);
-      const lat = Number(item.latitude);
-
-      return (
-        Number.isFinite(lon) &&
-        Number.isFinite(lat) &&
-        lat >= -90 &&
-        lat <= 90 &&
-        lon >= -180 &&
-        lon <= 180
-      );
-    });
+    const summaryMap = new Map(kabupatenSummaryData.map((area) => [area.id, area]));
 
     return kaltimBoundaryGeojson.features.map((feature) => {
-      const facilities = validFacilities.filter((item) =>
-        booleanPointInPolygon(point([Number(item.longitude), Number(item.latitude)]), feature)
-      );
+      const areaId = String(feature?.properties?.areaId || "");
+      const summary = summaryMap.get(areaId);
 
-      const typeCounts = facilities.reduce((acc, item) => {
-        const key = normalizeEnergyType(item.jenis) || "Tidak Diketahui";
-        acc[key] = (acc[key] || 0) + 1;
-        return acc;
-      }, {});
-
-      const sortedTypeEntries = Object.entries(typeCounts).sort(
-        (a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "id")
-      );
-      const dominantTypeEntry = sortedTypeEntries[0] || null;
-      const dominantTypeTies = dominantTypeEntry
-        ? sortedTypeEntries.filter((entry) => entry[1] === dominantTypeEntry[1])
-        : [];
-      const hasClearDominantType = dominantTypeTies.length === 1;
-
-      const renewableFacilities = facilities.filter(
-        (item) => classifyEnergyGroup(item.jenis) === "renewable"
-      ).length;
-      const nonRenewableFacilities = facilities.filter(
-        (item) => classifyEnergyGroup(item.jenis) === "non_renewable"
-      ).length;
-      const totalFacilities = facilities.length;
+      if (!summary) {
+        return {
+          id: areaId,
+          name: feature?.properties?.areaName || "Tidak Diketahui",
+          type: feature?.properties?.areaType || "Wilayah",
+          label: feature?.properties?.areaLabel || "Wilayah Tidak Diketahui",
+          feature,
+          totalFacilities: 0,
+          renewableFacilities: 0,
+          nonRenewableFacilities: 0,
+          renewableShare: 0,
+          dominantType: "",
+          dominantTypeLabel: "Tidak ada data",
+          dominantTypeCount: 0,
+          hasClearDominantType: false,
+          noDataStatus: true,
+          hasData: false,
+          potentialSiteCount: 0,
+          potentialCapacityMw: 0,
+          potentialCapacitySiteCount: 0,
+        };
+      }
 
       return {
-        id: feature.properties.areaId,
-        name: feature.properties.areaName,
-        type: feature.properties.areaType,
-        label: feature.properties.areaLabel,
+        ...summary,
         feature,
-        facilities,
-        totalFacilities,
-        renewableFacilities,
-        nonRenewableFacilities,
-        renewableShare: totalFacilities ? (renewableFacilities / totalFacilities) * 100 : 0,
-        hasData: totalFacilities > 0,
-        dominantType: hasClearDominantType ? dominantTypeEntry?.[0] || "" : "",
-        dominantTypeCount: dominantTypeEntry?.[1] || 0,
-        dominantTypeLabel: totalFacilities
-          ? hasClearDominantType
-            ? dominantTypeEntry?.[0] || "Tidak ada data"
-            : "Belum ada dominasi"
-          : "Tidak ada data",
       };
     });
-  }, [kaltimBoundaryGeojson, pembangkit]);
+  }, [kabupatenSummaryData, kaltimBoundaryGeojson]);
 
   const filteredAnalysisAreas = useMemo(() => {
     const query = debouncedSearch.trim().toLowerCase();
 
-    return [...generatorAnalysisAreas]
+    return [...districtAnalysisAreas]
       .filter((area) => {
         if (!query) return true;
 
@@ -269,22 +287,22 @@ export default function App() {
 
         return (b[analysisMetric] || 0) - (a[analysisMetric] || 0) || a.name.localeCompare(b.name, "id");
       });
-  }, [generatorAnalysisAreas, debouncedSearch, analysisMetric]);
+  }, [districtAnalysisAreas, debouncedSearch, analysisMetric]);
 
   const selectedAnalysisArea = useMemo(() => {
     if (!filteredAnalysisAreas.length || !selectedAnalysisAreaId) return null;
 
     return (
       filteredAnalysisAreas.find((area) => area.id === selectedAnalysisAreaId) ||
-      generatorAnalysisAreas.find((area) => area.id === selectedAnalysisAreaId) ||
+      districtAnalysisAreas.find((area) => area.id === selectedAnalysisAreaId) ||
       null
     );
-  }, [filteredAnalysisAreas, generatorAnalysisAreas, selectedAnalysisAreaId]);
+  }, [filteredAnalysisAreas, districtAnalysisAreas, selectedAnalysisAreaId]);
 
   const analysisGeoJson = useMemo(() => {
     if (!kaltimBoundaryGeojson?.features?.length) return null;
 
-    const areaMap = new Map(generatorAnalysisAreas.map((area) => [area.id, area]));
+    const areaMap = new Map(districtAnalysisAreas.map((area) => [area.id, area]));
 
     return {
       type: "FeatureCollection",
@@ -296,7 +314,7 @@ export default function App() {
         },
       })),
     };
-  }, [generatorAnalysisAreas, kaltimBoundaryGeojson]);
+  }, [districtAnalysisAreas, kaltimBoundaryGeojson]);
 
   const analysisMetricRange = useMemo(() => {
     const values = filteredAnalysisAreas.map((area) =>
@@ -319,19 +337,22 @@ export default function App() {
   );
 
   const wilayahInsights = useMemo(() => {
-    if (!generatorAnalysisAreas.length) {
+    if (!districtAnalysisAreas.length) {
       return null;
     }
 
-    const withData = generatorAnalysisAreas.filter((area) => area.hasData);
-    const noDataCount = generatorAnalysisAreas.length - withData.length;
+    const withData = districtAnalysisAreas.filter((area) => area.hasData);
+    const noDataCount = districtAnalysisAreas.length - withData.length;
+    const withPotential = districtAnalysisAreas.filter((area) => area.potentialSiteCount > 0);
 
     if (!withData.length) {
       return {
-        totalAreas: generatorAnalysisAreas.length,
+        totalAreas: districtAnalysisAreas.length,
         noDataCount,
         topFacilityArea: null,
         topRenewableShareArea: null,
+        topPotentialArea: withPotential[0] || null,
+        topPotentialCapacityArea: withPotential[0] || null,
         dominantCoverage: "Belum ada fasilitas terdeteksi",
       };
     }
@@ -344,6 +365,14 @@ export default function App() {
       (a, b) => b.renewableShare - a.renewableShare || b.renewableFacilities - a.renewableFacilities
     )[0];
 
+    const topPotentialArea = [...withPotential].sort(
+      (a, b) => b.potentialSiteCount - a.potentialSiteCount || a.name.localeCompare(b.name, "id")
+    )[0] || null;
+
+    const topPotentialCapacityArea = [...withPotential].sort(
+      (a, b) => b.potentialCapacityMw - a.potentialCapacityMw || a.name.localeCompare(b.name, "id")
+    )[0] || null;
+
     const dominantCounts = withData.reduce((acc, area) => {
       const key = area.dominantTypeLabel || "Tidak ada data";
       acc[key] = (acc[key] || 0) + 1;
@@ -353,15 +382,17 @@ export default function App() {
     const dominantCoverage = Object.entries(dominantCounts).sort((a, b) => b[1] - a[1])[0];
 
     return {
-      totalAreas: generatorAnalysisAreas.length,
+      totalAreas: districtAnalysisAreas.length,
       noDataCount,
       topFacilityArea,
       topRenewableShareArea,
+      topPotentialArea,
+      topPotentialCapacityArea,
       dominantCoverage: dominantCoverage
         ? `${dominantCoverage[0]} mendominasi ${dominantCoverage[1]} wilayah`
         : "Belum ada pola dominan",
     };
-  }, [generatorAnalysisAreas]);
+  }, [districtAnalysisAreas]);
 
   const selectedKategoriValue =
     validSelectedKategori.length === 1 ? validSelectedKategori[0] : "Semua";
@@ -408,8 +439,8 @@ export default function App() {
 
   const chartData = useMemo(() => {
     if (dataMode === "wilayah") {
-      const stats = generatorAnalysisAreas.reduce((acc, area) => {
-        const key = area.dominantType || "Tidak Diketahui";
+      const stats = districtAnalysisAreas.reduce((acc, area) => {
+        const key = area.dominantTypeLabel || "Tidak Diketahui";
         acc[key] = (acc[key] || 0) + 1;
         return acc;
       }, {});
@@ -421,7 +452,7 @@ export default function App() {
             label: "Jumlah Wilayah",
             data: Object.values(stats),
             backgroundColor: Object.keys(stats).map((key) =>
-              key === "Tidak Diketahui" ? "#64748b" : getColor(key)
+              key === "Tidak Diketahui" || key === "Belum ada dominasi" ? "#64748b" : getColor(key)
             ),
             borderColor: "#1e293b",
             borderWidth: 2,
@@ -448,7 +479,7 @@ export default function App() {
         },
       ],
     };
-  }, [activeData, dataMode, generatorAnalysisAreas]);
+  }, [activeData, dataMode, districtAnalysisAreas]);
 
   const tile = useMemo(() => {
     switch (basemap) {

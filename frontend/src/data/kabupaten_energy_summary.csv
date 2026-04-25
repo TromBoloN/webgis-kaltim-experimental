@@ -1,0 +1,10 @@
+area_id,kabupaten_kota,area_type,area_label,total_facilities,renewable_facilities,non_renewable_facilities,renewable_share,dominant_energy_type,dominant_energy_type_label,dominant_energy_type_count,has_clear_dominant_type,no_data_status,potential_site_count,potential_capacity_mw,potential_capacity_site_count
+6405,Berau,Kabupaten,Kabupaten Berau,20,2,18,10.0,PLTD,PLTD,15,True,False,4,3.0254,4
+6402,Kutai Barat,Kabupaten,Kabupaten Kutai Barat,36,1,35,2.7778,PLTD,PLTD,35,True,False,17,832.088,17
+6403,Kutai Kartanegara,Kabupaten,Kabupaten Kutai Kartanegara,29,0,29,0.0,PLTU,PLTU,9,True,False,25,1332.35,25
+6404,Kutai Timur,Kabupaten,Kabupaten Kutai Timur,19,1,18,5.2632,PLTD,PLTD,17,True,False,5,38.501,5
+6401,Paser,Kabupaten,Kabupaten Paser,7,0,7,0.0,PLTD,PLTD,7,True,False,3,117.558,3
+6409,Penajam Paser Utara,Kabupaten,Kabupaten Penajam Paser Utara,6,0,6,0.0,PLTMG,PLTMG,4,True,False,2,1.023,2
+6471,Balikpapan,Kota,Kota Balikpapan,10,0,10,0.0,PLTU,PLTU,6,True,False,4,13.3886,4
+6474,Bontang,Kota,Kota Bontang,13,0,13,0.0,PLTMG,PLTMG,8,True,False,1,1.256,1
+6472,Samarinda,Kota,Kota Samarinda,6,0,6,0.0,,Belum ada dominasi,3,False,False,3,884.0409,3

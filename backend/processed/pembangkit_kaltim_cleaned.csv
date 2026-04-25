@@ -1,4 +1,4 @@
-facility_id,nama,jenis_raw,jenis_std,energy_group,tahun_operasi,regpln,provinsi,longitude,latitude
+facility_id,nama,jenis_raw,jenis_std,energy_group,tahun_operasi,region,provinsi,longitude,latitude
 662,PLTD Batakan Unit,PLTD,PLTD,non_renewable,1988,Kalimantan,Kalimantan Timur,116.95100000000002,-1.2379999999999427
 915,PLTD Batu Ampar,PLTD,PLTD,non_renewable,1998,Kalimantan,Kalimantan Timur,116.8309200000001,0.6792800000000625
 982,PLTD Batu Putih,PLTD,PLTD,non_renewable,1995,Kalimantan,Kalimantan Timur,118.44581000000004,1.3521700000000578
@@ -141,7 +141,7 @@ facility_id,nama,jenis_raw,jenis_std,energy_group,tahun_operasi,regpln,provinsi,
 665,PLTU Teluk Balikpapan #01,PLTU,PLTU,non_renewable,2017,Kalimantan,Kalimantan Timur,116.78917543800004,-1.16978673899996
 2273,PLTU Teluk Balikpapan #02,PLTU,PLTU,non_renewable,2017,Kalimantan,Kalimantan Timur,116.78938959000004,-1.1702435949999312
 576,Steam Turbin PLTGU Tanjung Batu,Steam,STEAM,non_renewable,2022,Kalimantan,Kalimantan Timur,117.05118335400005,-0.3810469139999668
-946,PLTBg Rea Kaltim,PLTBg,PLTBG,renewable,2011,Kalimantan,Kalimantan Timur,115.80147000000012,-0.2423299999999244
-979,PLTBm Gunung Sari HHM,PLTBm,PLTBM,renewable,0,Kalimantan,Kalimantan Timur,117.1165732500001,2.185290964000046
-912,PLTBm Karangan DL,PLTBm,PLTBM,renewable,1992,Kalimantan,Kalimantan Timur,117.67281517800006,1.3496900000000664
-977,PLTBm Talisayan DL,PLTBm,PLTBM,renewable,2013,Kalimantan,Kalimantan Timur,118.17716325000004,1.604936268000074
+946,PLTBg Rea Kaltim,PLTBg,PLTBg,renewable,2011,Kalimantan,Kalimantan Timur,115.80147000000012,-0.2423299999999244
+979,PLTBm Gunung Sari HHM,PLTBm,PLTBm,renewable,0,Kalimantan,Kalimantan Timur,117.1165732500001,2.185290964000046
+912,PLTBm Karangan DL,PLTBm,PLTBm,renewable,1992,Kalimantan,Kalimantan Timur,117.67281517800006,1.3496900000000664
+977,PLTBm Talisayan DL,PLTBm,PLTBm,renewable,2013,Kalimantan,Kalimantan Timur,118.17716325000004,1.604936268000074
